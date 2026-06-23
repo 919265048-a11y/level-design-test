@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关卡策划专项测评 | 顾谁</title>
+<style>
+  :root {
+    --bg: #0f1119;
+    --surface: #1a1d2e;
+    --surface2: #222540;
+    --border: #2a2e42;
+    --text: #e0e2f0;
+    --text2: #9094b0;
+    --text3: #5c6080;
+    --accent: #00d4aa;
+    --accent2: #00b894;
+    --accent-dark: #008866;
+    --warn: #f0a040;
+    --danger: #e0556a;
+    --info: #5b9cf5;
+    --purple: #a88cf0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(0,212,170,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(168,140,240,0.04) 0%, transparent 60%);
+  }
+  .container { max-width: 700px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  .intro-screen { text-align: center; padding: 50px 20px 40px; animation: fadeIn 0.5s ease; }
+  .intro-tag {
+    display: inline-block;
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.25);
+    color: var(--accent);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .intro-screen h1 {
+    font-size: 30px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--info) 60%, var(--purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .intro-screen .subtitle {
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 36px;
+  }
+  .intro-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 22px;
+    text-align: left;
+    margin-bottom: 22px;
+  }
+  .intro-card h3 {
+    font-size: 14px;
+    color: var(--accent);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.5px;
+  }
+  .dim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .dim-tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 10px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    transition: border-color 0.2s;
+  }
+  .dim-tag:hover { border-color: var(--accent); }
+  .benefit-list { list-style: none; padding: 0; }
+  .benefit-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 10px; font-size: 13.5px; color: var(--text2);
+    line-height: 1.7;
+  }
+  .benefit-list li .mark { color: var(--accent); font-weight: 700; flex-shrink: 0; }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
+    color: #0f1119;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 52px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.25s;
+    box-shadow: 0 4px 24px rgba(0,212,170,0.25);
+  }
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 32px rgba(0,212,170,0.35);
+  }
+
+  .quiz-screen { display: none; animation: fadeIn 0.35s ease; }
+  .quiz-screen.active { display: block; }
+
+  .progress-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+  }
+  .progress-bar {
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--info) 100%);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 22px;
+    margin-bottom: 18px;
+  }
+  .q-type-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .q-type-badge.scene { background: rgba(0,212,170,0.12); color: var(--accent); }
+  .q-type-badge.ability { background: rgba(91,156,245,0.12); color: var(--info); }
+  .q-type-badge.pref { background: rgba(168,140,240,0.12); color: var(--purple); }
+
+  .question-text {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+  .option-list { display: flex; flex-direction: column; gap: 9px; }
+  .key-hint {
+    font-size: 11px; color: var(--text3);
+    text-align: center; margin-top: 10px;
+  }
+  .option-item {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .option-item:hover {
+    background: rgba(0,212,170,0.06);
+    border-color: rgba(0,212,170,0.3);
+    color: var(--text);
+  }
+  .option-item.selected {
+    background: rgba(0,212,170,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .option-letter {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .option-item.selected .option-letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0f1119;
+  }
+  .option-text { flex: 1; }
+
+  .quiz-nav { display: flex; justify-content: space-between; gap: 12px; }
+  .btn-nav {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-prev {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-prev:hover { background: var(--border); color: var(--text); }
+  .btn-next {
+    background: var(--accent);
+    color: #0f1119;
+  }
+  .btn-next:hover { background: var(--accent2); }
+  .btn-next:disabled {
+    background: var(--border);
+    color: var(--text3);
+    cursor: not-allowed;
+  }
+
+  .result-screen { display: none; animation: fadeIn 0.5s ease; }
+  .result-screen.active { display: block; }
+
+  .result-hero {
+    background: linear-gradient(135deg, rgba(0,180,140,0.15) 0%, rgba(91,156,245,0.1) 100%);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 18px;
+    padding: 32px 22px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .result-hero .level-badge {
+    display: inline-block;
+    padding: 5px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+  .level-badge.L1 { background: rgba(224,85,106,0.15); color: var(--danger); }
+  .level-badge.L2 { background: rgba(240,160,64,0.15); color: var(--warn); }
+  .level-badge.L3 { background: rgba(91,156,245,0.15); color: var(--info); }
+  .level-badge.L4 { background: rgba(0,212,170,0.15); color: var(--accent); }
+
+  .result-hero .score-label { font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+  .result-hero .score-num {
+    font-size: 56px; font-weight: 800; line-height: 1;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--info) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+  .result-hero .score-max { font-size: 16px; color: var(--text3); font-weight: 400; }
+  .result-hero .level-title {
+    font-size: 20px; font-weight: 700; color: var(--text); margin-top: 12px; margin-bottom: 4px;
+  }
+  .result-hero .level-desc { font-size: 13px; color: var(--text2); line-height: 1.7; max-width: 420px; margin: 0 auto 20px; }
+
+  .char-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: left;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .char-card .char-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .char-card .char-icon-big { font-size: 36px; text-align: center; display: block; margin: 4px 0 8px; }
+  .char-card .char-game {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .char-card .char-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .char-card .char-tag {
+    font-size: 13px;
+    color: var(--warn);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .char-card .char-desc {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 14px;
+  }
+  .result-card h3 {
+    font-size: 15px; color: var(--accent);
+    margin-bottom: 14px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.5px;
+  }
+
+  .chart-wrap { position: relative; width: 100%; height: 380px; margin: 0 auto; }
+
+  .strength-grid, .weak-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .strength-card, .weak-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .strength-card .dim-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .strength-card .dim-bar {
+    height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden; margin-bottom: 6px;
+  }
+  .strength-card .dim-bar-fill {
+    height: 100%; border-radius: 2px; transition: width 0.8s ease;
+  }
+  .strength-card .dim-pct { font-size: 12px; color: var(--text3); }
+  .strength-card .dim-tip, .weak-card .dim-tip {
+    font-size: 12px; color: var(--text2); line-height: 1.6; margin-top: 6px;
+  }
+
+  .advice-list { list-style: none; padding: 0; }
+  .advice-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 10px; font-size: 13.5px; color: var(--text2); line-height: 1.7;
+  }
+  .advice-list li .bullet { color: var(--accent); font-weight: 700; flex-shrink: 0; }
+
+  .cta-box {
+    background: linear-gradient(135deg, rgba(0,212,170,0.1) 0%, rgba(91,156,245,0.08) 100%);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 14px;
+    padding: 28px 22px;
+    text-align: center;
+    margin-top: 20px;
+  }
+  .cta-box .cta-label { font-size: 18px; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
+  .cta-box .cta-desc { font-size: 13px; color: var(--text2); line-height: 1.7; max-width: 420px; margin: 0 auto 20px; }
+  .cta-box .cta-qr { display: inline-block; border-radius: 10px; overflow: hidden; border: 2px solid rgba(255,255,255,0.1); margin-bottom: 10px; }
+  .cta-box .cta-qr img { display: block; width: 180px; height: 180px; object-fit: cover; }
+  .cta-box .cta-hint { font-size: 11px; color: var(--text3); letter-spacing: 0.5px; }
+  .btn-share-cta {
+    display: block;
+    margin: 14px auto 0;
+    background: var(--surface2);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,170,0.3);
+    border-radius: 10px;
+    padding: 10px 28px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-share-cta:hover { background: rgba(0,212,170,0.1); border-color: var(--accent); }
+
+  .btn-retry {
+    display: block; margin: 20px auto 0;
+    background: transparent;
+    color: var(--text3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 28px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-retry:hover { color: var(--text); border-color: var(--text2); }
+
+  .rank-item { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .rank-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .rank-num.r1 { background: var(--accent); color: #0f1119; }
+  .rank-num.r2 { background: var(--info); color: #fff; }
+  .rank-num.r3 { background: var(--purple); color: #fff; }
+  .rank-num.re { background: var(--surface2); color: var(--text3); border: 1px solid var(--border); }
+  .rank-name { font-size: 13px; font-weight: 500; min-width: 90px; flex-shrink: 0; }
+  .rank-bar-wrap { flex: 1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .rank-bar { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+  .rank-pct { font-size: 12px; color: var(--text3); min-width: 44px; text-align: right; flex-shrink: 0; }
+
+  .footer-note {
+    text-align: center; margin-top: 30px; font-size: 11px; color: var(--text3);
+  }
+  .footer-note a { color: var(--accent); text-decoration: none; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 12px 10px 40px; }
+    .question-card { padding: 18px 14px; }
+    .result-hero { padding: 24px 14px; }
+    .result-hero .score-num { font-size: 42px; }
+    .intro-screen h1 { font-size: 24px; }
+    .chart-wrap { height: 300px; }
+  }
+</style>
+<!-- 百度统计 -->
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?d4b94aab3a82121799d2fcbd58fd7da1";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="intro-screen" id="introScreen">
+    <div class="intro-tag">⚡ LEVEL DESIGN · ASSESSMENT</div>
+    <h1>关卡策划专项测评</h1>
+    <p class="subtitle">20题 · 约4分钟 · 测测你的关卡设计能力在哪个段位</p>
+
+    <div class="intro-card">
+      <h3>🧩 7个核心维度</h3>
+      <div class="dim-grid">
+        <div class="dim-tag">🏗️ 空间构建</div>
+        <div class="dim-tag">⏱️ 节奏把控</div>
+        <div class="dim-tag">🧭 引导设计</div>
+        <div class="dim-tag">⚔️ 战斗关卡</div>
+        <div class="dim-tag">📖 叙事空间</div>
+        <div class="dim-tag">🧠 玩法机制</div>
+        <div class="dim-tag">🎯 玩家心理</div>
+      </div>
+      <h3 style="margin-top: 16px;">测评完成后你将获得</h3>
+      <ul class="benefit-list">
+        <li><span class="mark">▸</span> 你的关卡策划综合段位评定 + 游戏角色人设</li>
+        <li><span class="mark">▸</span> 7维能力雷达图 · 直观看到优势短板</li>
+        <li><span class="mark">▸</span> 强项与待提升项的详细解析</li>
+        <li><span class="mark">▸</span> 基于短板的具体提升建议</li>
+      </ul>
+    </div>
+
+    <button class="btn-start" onclick="startQuiz()">开始测评 →</button>
+  </div>
+
+  <div class="quiz-screen" id="quizScreen">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-info">
+        <span id="progressText">第 1 / 20 题</span>
+        <span id="progressPercent">5%</span>
+      </div>
+    </div>
+    <div class="question-card" id="questionCard"></div>
+    <div class="quiz-nav">
+      <button class="btn-nav btn-prev" id="btnPrev" onclick="prevQuestion()">← 上一题</button>
+      <button class="btn-nav btn-next" id="btnNext" onclick="nextQuestion()" disabled>下一题 →</button>
+    </div>
+  </div>
+
+  <div class="result-screen" id="resultScreen">
+    <div class="result-hero" id="resultHero"></div>
+
+    <div class="result-card">
+      <h3>📊 七维能力雷达图</h3>
+      <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+    </div>
+
+    <div class="result-card debug-card" id="debugCard" style="display:none">
+      <h3>🔍 详细分数明细（调试模式）</h3>
+      <div id="debugContent" style="font-size:12px;font-family:monospace;line-height:1.8"></div>
+    </div>
+
+    <div class="result-card" id="strengthCard"></div>
+    <div class="result-card" id="weakCard"></div>
+    <div class="result-card">
+      <h3>📋 各维度得分排名</h3>
+      <div id="rankingList"></div>
+    </div>
+
+    <div class="result-card" id="adviceCard"></div>
+
+    <div class="cta-box">
+      <div class="cta-label">🎁 获取你的专属职业规划</div>
+      <div class="cta-desc">扫描下方二维码添加微信，获取更详细的关卡策划方向分析报告、入行学习路线规划，以及一对一职业咨询建议。</div>
+      <div class="cta-qr">
+        <img src="qr-code.jpg" alt="微信二维码" />
+      </div>
+      <div class="cta-hint">长按或扫描识别 · 添加后备注「测评」</div>
+      <button class="btn-share-cta" onclick="shareResult()">📋 复制结果文案（含测评链接）</button>
+    </div>
+
+    <button class="btn-retry" onclick="resetQuiz()">⟳ 重新测试</button>
+
+    <div class="footer-note">
+      关卡策划专项测评 · by <a href="#">顾谁</a>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ===================== 维度定义 =====================
+const dims = ['空间构建','节奏把控','引导设计','战斗关卡','叙事空间','玩法机制','玩家心理'];
+const dimIcons = { '空间构建':'🏗️','节奏把控':'⏱️','引导设计':'🧭','战斗关卡':'⚔️','叙事空间':'📖','玩法机制':'🧠','玩家心理':'🎯' };
+const dimColors = {
+  '空间构建':'#00d4aa','节奏把控':'#5b9cf5','引导设计':'#a88cf0',
+  '战斗关卡':'#f0a040','叙事空间':'#e0556a','玩法机制':'#00b894','玩家心理':'#fcc419'
+};
+const dimDesc = {
+  '空间构建':'对3D/2D空间的布局、层次、视线引导的理解力',
+  '节奏把控':'对关卡节奏曲线、强度起伏、松紧交替的感知力',
+  '引导设计':'通过视觉语言和环境线索引导玩家行为的能力',
+  '战斗关卡':'设计战斗遭遇、敌人配置、Boss战等的能力',
+  '叙事空间':'通过环境叙事、场景细节讲故事的能力',
+  '玩法机制':'设计、引入、迭代游戏机制的理解力',
+  '玩家心理':'对玩家行为、动机、情绪的洞察力'
+};
+
+// ===================== 题库 =====================
+const questions = [
+  {
+    type:'scene', typeName:'场景模拟',
+    question:'设计一个新手引导关卡时，你最先考虑什么？',
+    options:[
+      {text:'在安全环境中让玩家自然学会基础操作，不靠弹窗',scores:{'引导设计':4,'玩法机制':2,'玩家心理':2}},
+      {text:'难度从零开始缓慢爬升，确保每个玩家都能跟上',scores:{'节奏把控':4,'玩家心理':2,'玩法机制':1}},
+      {text:'用视觉元素让玩家自己发现目标和路径',scores:{'空间构建':3,'引导设计':3,'玩家心理':1}},
+      {text:'尽早把核心乐趣呈现出来，让玩家产生"想继续"的冲动',scores:{'玩家心理':4,'节奏把控':2}}
+    ]
+  },
+  {
+    type:'scene', typeName:'场景模拟',
+    question:'设计一个Boss战关卡，你认为最重要的原则是？',
+    options:[
+      {text:'验证玩家在前置关卡中学到的技能和机制',scores:{'战斗关卡':3,'玩法机制':3,'引导设计':2}},
+      {text:'战斗节奏有张有弛，分阶段设计让体验不单调',scores:{'战斗关卡':4,'节奏把控':3}},
+      {text:'演出表现和Boss形象要有记忆点',scores:{'叙事空间':3,'空间构建':2,'战斗关卡':1}},
+      {text:'难度适中属于"稍微挑战但不至于卡关"',scores:{'节奏把控':3,'玩家心理':3,'战斗关卡':1}}
+    ]
+  },
+  {
+    type:'scene', typeName:'场景模拟',
+    question:'设计一个开放探索区域时，你如何组织玩家的探索路径？',
+    options:[
+      {text:'设置面包屑式引导——多条路线通过视觉线索汇聚到关键POI',scores:{'空间构建':4,'引导设计':3}},
+      {text:'主路+支路结构，支路尽头放置独特奖励吸引探索',scores:{'空间构建':3,'节奏把控':2,'玩法机制':2}},
+      {text:'利用多个视觉地标形成"引力点"，玩家自然被吸引靠近',scores:{'空间构建':3,'引导设计':3,'叙事空间':1}},
+      {text:'完全开放，不设限制，相信玩家会找到自己的路',scores:{'玩家心理':2}}
+    ]
+  },
+  {
+    type:'scene', typeName:'场景模拟',
+    question:'玩家在某关卡反复失败后直接关掉游戏，你认为问题最可能在？',
+    options:[
+      {text:'失败反馈不清晰——玩家不知道哪里做错了、该怎么改进',scores:{'引导设计':4,'玩家心理':3}},
+      {text:'死亡惩罚过重——重跑成本太高，挫败感累积',scores:{'节奏把控':3,'玩家心理':4}},
+      {text:'缺少阶段性子目标——看不到进度，感觉遥遥无期',scores:{'玩法机制':3,'节奏把控':2,'玩家心理':2}},
+      {text:'检查点间距不合理——每次失败都要重打一大段',scores:{'节奏把控':3,'引导设计':2,'玩家心理':2}}
+    ]
+  },
+  {
+    type:'scene', typeName:'场景模拟',
+    question:'你要在关卡中引入一个新玩法机制，最稳妥的做法是？',
+    options:[
+      {text:'安全环境单独教学→低压力场景应用→综合考验（任天堂式）',scores:{'玩法机制':4,'引导设计':3,'节奏把控':1}},
+      {text:'让NPC或敌人演示机制的效果，玩家观察后自己掌握',scores:{'叙事空间':2,'战斗关卡':3,'玩法机制':1}},
+      {text:'弹出图文教程，然后进入简单到复杂的应用场景',scores:{'引导设计':3,'玩法机制':2}},
+      {text:'直接融入关卡让玩家在实践中摸索，靠失败学习',scores:{'玩家心理':2,'战斗关卡':2}}
+    ]
+  },
+  {
+    type:'scene', typeName:'场景模拟',
+    question:'游戏中一段"过渡区域"（跑路/过场），你会怎么处理？',
+    options:[
+      {text:'沿途放置景观亮点和可收集物，让跑路不无聊',scores:{'空间构建':3,'叙事空间':3,'玩家心理':2}},
+      {text:'浓缩空间距离或提供快速通道',scores:{'节奏把控':2,'玩家心理':2}},
+      {text:'加入小型战斗遭遇或互动点，保持节奏',scores:{'战斗关卡':3,'节奏把控':3}},
+      {text:'通过环境叙事传递信息——建筑、物品、痕迹讲背景故事',scores:{'叙事空间':4,'空间构建':2}}
+    ]
+  },
+  {
+    type:'scene', typeName:'场景模拟',
+    question:'你觉得评价一个关卡优劣的最重要标准是什么？',
+    options:[
+      {text:'玩家在关卡中的心流曲线是否合理——投入度是否持续',scores:{'节奏把控':4,'玩家心理':3}},
+      {text:'空间设计是否有巧思——布局合理、有视觉记忆点',scores:{'空间构建':4,'玩法机制':2}},
+      {text:'引导是否自然——玩家是否始终知道该去哪且不觉得自己被牵着走',scores:{'引导设计':4,'玩家心理':3}},
+      {text:'战斗和遭遇是否有趣——核心玩法的关卡化表达是否精彩',scores:{'战斗关卡':4,'节奏把控':2}}
+    ]
+  },
+  {
+    type:'scene', typeName:'场景模拟',
+    question:'设计一个PVP地图与设计PVE关卡，最大的区别是什么？',
+    options:[
+      {text:'PVP地图更注重信息博弈和视野控制',scores:{'空间构建':3,'战斗关卡':3,'玩家心理':2}},
+      {text:'对称性和平衡性优先于叙事和探索——双方条件必须公平',scores:{'空间构建':3,'战斗关卡':3,'节奏把控':1}},
+      {text:'PVP地图需要更精确的路径和timing计算',scores:{'节奏把控':2,'空间构建':3,'玩家心理':1}},
+      {text:'没有本质区别，都是空间设计',scores:{}}
+    ]
+  },
+  {
+    type:'scene', typeName:'场景模拟',
+    question:'项目组要求你砍掉关卡中的某个核心机制，你怎么处理？',
+    options:[
+      {text:'评估机制对前后关卡的影响链，提出替代/补偿方案',scores:{'玩法机制':3,'节奏把控':3,'玩家心理':1}},
+      {text:'把机制拆成更小的设计元素，分散到其他关卡中保留',scores:{'玩法机制':4,'空间构建':2,'节奏把控':1}},
+      {text:'保留但降级为可选内容，不阻塞主线流程',scores:{'玩法机制':2,'节奏把控':3,'玩家心理':2}},
+      {text:'直接移除以节省工期，专注打磨剩下的内容',scores:{'玩家心理':1}}
+    ]
+  },
+  {
+    type:'scene', typeName:'场景模拟',
+    question:'你最享受关卡设计的哪个阶段？',
+    options:[
+      {text:'在编辑器里搭白盒反复迭代空间布局',scores:{'空间构建':4,'玩法机制':2}},
+      {text:'配置敌人和战斗遭遇、调试手感',scores:{'战斗关卡':4,'节奏把控':2}},
+      {text:'在关卡里埋彩蛋和环境叙事的细节',scores:{'叙事空间':5}},
+      {text:'画设计图、写设计文档、梳理流程',scores:{'玩法机制':2,'引导设计':2,'节奏把控':1}}
+    ]
+  },
+  {
+    type:'ability', typeName:'能力·空间逻辑',
+    question:'一个关卡设计了A-B-C三条并行路线：A最短但敌人最强，B中等，C最长但最安全。这种设计的本质是？',
+    options:[
+      {text:'风险-回报选择——尊重不同玩家风格，让每种选择都有意义',scores:{'玩家心理':4,'节奏把控':3}},
+      {text:'增加关卡的重玩价值和探索深度',scores:{'玩法机制':3,'玩家心理':2}},
+      {text:'糟糕的设计，应该统一难度保证体验一致',scores:{}},
+      {text:'变相的引导——大部分玩家会选B，A和C是"假选择"',scores:{'玩家心理':3,'引导设计':2}}
+    ]
+  },
+  {
+    type:'ability', typeName:'能力·心理洞察',
+    question:'根据心流理论，玩家在关卡进度约60%时，最典型的心理状态是？',
+    options:[
+      {text:'投入感达到峰值——能力已被验证，目标明确，挑战适中',scores:{'玩家心理':5}},
+      {text:'两种可能：沉浸状态延续 或 出现倦怠，取决于节奏设计是否给了新的刺激',scores:{'节奏把控':4,'玩家心理':3}},
+      {text:'开始疲劳——需要一个新的机制或场景变化来重新激活注意力',scores:{'节奏把控':3,'玩法机制':2,'玩家心理':2}},
+      {text:'进入舒适区——熟悉规则后被"自动驾驶"状态支配',scores:{'玩法机制':2,'玩家心理':3}}
+    ]
+  },
+  {
+    type:'ability', typeName:'能力·空间想象',
+    question:'一个3D平台跳跃关卡中，平台A在(0,0,0)，平台B在(8,0,4)。若最大跳跃水平距离为8、最大高度差为4，能否从A直接跳到B？',
+    options:[
+      {text:'能，水平距离8刚好满足，高度差4也在范围内',scores:{'空间构建':5}},
+      {text:'不能，空间对角线距离≈8.94 > 8',scores:{}},
+      {text:'能，只要起跳点位置选好',scores:{}},
+      {text:'需要知道角色移动速度才能判断',scores:{}}
+    ]
+  },
+  {
+    type:'ability', typeName:'能力·设计判断',
+    question:'关卡中有一扇打不开的门，但门旁边堆了炸药桶。这运用了什么设计技巧？',
+    options:[
+      {text:'环境语言/视觉暗示——通过物品摆放传递"这里以后能打开"的信息',scores:{'引导设计':4,'叙事空间':3}},
+      {text:'Metroidvania式能力锁——等拿到爆炸能力后再回来',scores:{'玩法机制':3,'引导设计':2}},
+      {text:'简单的装饰，没有特殊含义',scores:{}},
+      {text:'开发者留下的彩蛋，靠巧合被玩家发现',scores:{}}
+    ]
+  },
+  {
+    type:'ability', typeName:'能力·设计分析',
+    question:'测试数据显示某关卡通过率仅15%，远低于预期的60%。你最优先排查的数据是？',
+    options:[
+      {text:'分段通过率——把关卡切成几个阶段看瓶颈卡在哪一段',scores:{'节奏把控':3,'玩家心理':3,'引导设计':2}},
+      {text:'死亡热力图——看玩家在哪里死的最多',scores:{'引导设计':3,'战斗关卡':3,'玩家心理':2}},
+      {text:'平均通关时长——判断关卡整体是否太长了',scores:{'节奏把控':2}},
+      {text:'玩家退出时所在位置——找到弃游点',scores:{'玩家心理':4,'节奏把控':2}}
+    ]
+  },
+  {
+    type:'ability', typeName:'能力·机制理解',
+    question:'游戏里引入"二段跳"后，你设计了一个需要二段跳才能到达的隐藏区域，但解锁二段跳的关卡在这个区域之后。这是？',
+    options:[
+      {text:'能力锁/Metroidvania设计——鼓励玩家记住位置、获得能力后返回探索',scores:{'玩法机制':4,'空间构建':3,'引导设计':2}},
+      {text:'设计失误——应该先解锁能力再出现需要该能力的场景',scores:{}},
+      {text:'面向速通玩家的高级技巧区域',scores:{'玩家心理':2}},
+      {text:'应该给没有二段跳的玩家提供替代路线',scores:{'引导设计':2,'玩法机制':2}}
+    ]
+  },
+  {
+    type:'pref', typeName:'偏好·创作倾向',
+    question:'以下哪种关卡设计工作最让你兴奋？',
+    options:[
+      {text:'搭白盒推敲空间布局——反复调整直到动线流畅',scores:{'空间构建':5}},
+      {text:'设计战斗遭遇——配置敌人组合、调整节奏和难度',scores:{'战斗关卡':4,'节奏把控':2}},
+      {text:'在场景里埋叙事线索——让环境自己讲故事',scores:{'叙事空间':5}},
+      {text:'写关卡设计文档——把想法系统化、结构化',scores:{'玩法机制':3,'引导设计':2}}
+    ]
+  },
+  {
+    type:'pref', typeName:'偏好·观察习惯',
+    question:'玩别人做的关卡时，你最先注意到什么？',
+    options:[
+      {text:'空间布局的巧妙之处——路网怎么走的、地标怎么放的',scores:{'空间构建':4,'引导设计':2}},
+      {text:'引导是否自然——我会不会迷路、目标是否清晰',scores:{'引导设计':5}},
+      {text:'战斗遭遇好不好玩——敌人配置有没有惊喜',scores:{'战斗关卡':5}},
+      {text:'整体节奏——松紧交替是否舒服',scores:{'节奏把控':5}}
+    ]
+  },
+  {
+    type:'pref', typeName:'偏好·工作方式',
+    question:'设计一个关卡时，你更倾向哪种工作流程？',
+    options:[
+      {text:'先在编辑器里搭灰盒快速出可玩版本，边测边改',scores:{'空间构建':3,'玩法机制':2,'战斗关卡':2}},
+      {text:'先画概念图/流程图，把关键节点和体验曲线定好再动手',scores:{'节奏把控':4,'玩家心理':2,'玩法机制':1}},
+      {text:'先做大量参考调研，分析同类优秀关卡，再确定方案',scores:{'玩家心理':3,'引导设计':2}},
+      {text:'先写完整设计文档——把每个beat、每个机制都描述清楚',scores:{'玩法机制':3,'引导设计':2,'节奏把控':1}}
+    ]
+  },
+  {
+    type:'pref', typeName:'偏好·价值判断',
+    question:'你认为一个优秀的关卡最核心的特质是？',
+    options:[
+      {text:'玩家始终知道自己该做什么，但不觉得被牵着走',scores:{'引导设计':4,'玩家心理':3}},
+      {text:'有令人惊喜的空间巧思——"这也能走过去？"的瞬间',scores:{'空间构建':4,'玩法机制':2,'玩家心理':1}},
+      {text:'节奏令人舒适——该紧张时紧张，该喘息时喘息',scores:{'节奏把控':4,'玩家心理':2}},
+      {text:'打完让人觉得"这段经历我会记住"',scores:{'叙事空间':3,'战斗关卡':2,'玩家心理':3}}
+    ]
+  }
+];
+
+// ===================== 维度理论满分 =====================
+function calcDimMax() {
+  const max = {};
+  dims.forEach(d => max[d]=0);
+  questions.forEach(q => {
+    q.options.forEach(opt => {
+      if(!opt.scores) return;
+      dims.forEach(d => { if(opt.scores[d] && opt.scores[d] > max[d]) max[d] = opt.scores[d]; });
+    });
+  });
+  const total = {};
+  dims.forEach(d => total[d]=0);
+  questions.forEach(q => {
+    let best = {};
+    dims.forEach(d => best[d]=0);
+    q.options.forEach(opt => {
+      if(!opt.scores) return;
+      dims.forEach(d => { if(opt.scores[d] && opt.scores[d] > best[d]) best[d] = opt.scores[d]; });
+    });
+    dims.forEach(d => total[d] += best[d]);
+  });
+  return total;
+}
+
+const DIM_MAX = calcDimMax();
+const MAX_ACHIEVABLE = 50;
+
+// ===================== 人设定义 =====================
+const personas = [
+  {min:0,max:14, name:'史蒂夫', subtitle:'第一夜', game:'《我的世界》', icon:'🟫', tag:'还在撸树的创造者',
+   desc:'你刚刚降生在这个方块世界，连工作台都还没合成。但你用泥土搭出了第一个掩体——虽然歪歪扭扭，却是你设计本能的第一道曙光。'
+  },
+  {min:15,max:29, name:'林克', subtitle:'初始之塔', game:'《塞尔达传说：旷野之息》', icon:'🗼', tag:'刚拿到滑翔伞的勇者',
+   desc:'站在塔顶，整片海拉鲁在你眼前展开。你看到了雪山、沙漠、火山、城堡——每一处都在邀请你前往。虽然手上只有一根树枝，但对"空间"的好奇已经埋下了种子。'
+  },
+  {min:30,max:49, name:'马力欧', subtitle:'1-1', game:'《超级马力欧兄弟》', icon:'🍄', tag:'学会跳跃的管道工',
+   desc:'你已经理解了"跳"这个动作的全部含义——踩板栗仔、顶问号砖、找到隐藏的1UP蘑菇。就像马力欧在1-1关卡里学会游戏的全部基础操作一样，你对关卡设计的底层逻辑已经有了直觉性的掌握。'
+  },
+  {min:50,max:64, name:'小骑士', subtitle:'苍绿之径', game:'《空洞骑士》', icon:'🗡️', tag:'渐入佳境的探索者',
+   desc:'拿到了冲刺披风，打败了大黄蜂。你已经能熟练地在地图上来回穿梭，遇到岔路时不再犹豫——选一条，走到底。你知道"试错"本身就是关卡设计最重要的一课。'
+  },
+  {min:65,max:79, name:'不死人', subtitle:'传火祭祀场', game:'《黑暗之魂》', icon:'🔥', tag:'点燃篝火的挑战者',
+   desc:'传火祭祀场的篝火是你的安全区，但你早已习惯了"死亡→重生→再来一次"的循环。你开始理解为什么"宫崎英高的恶意"其实是一种精心计算的温柔——每一处悬崖边都有暗示，每一次死亡都是教学。'
+  },
+  {min:80,max:89, name:'狼', subtitle:'苇名城', game:'《只狼：影逝二度》', icon:'⚡', tag:'冷静拆招的忍者',
+   desc:'格挡、看破、雷反——不是靠反应，而是靠阅读。敌人的每一个起手动作，就像关卡中的每一个设计意图，你都习惯性地去"读懂"它。蝴蝶夫人死了20次之后，你不是靠数值碾压赢的——你是靠理解。'
+  },
+  {min:90,max:94, name:'2B', subtitle:'游乐园废墟', game:'《尼尔：自动人形》', icon:'🤍', tag:'看透本质的人形兵器',
+   desc:'大多数敌人你已经能一遍过。你开始思考"为什么这里要放一个空房间""为什么这段走廊要这么长"——你不再只看表面，而是追问设计意图。就像2B在一次次战斗中逐渐看穿机械生命体的本质，你也开始看穿关卡背后的系统逻辑。'
+  },
+  {min:95,max:97, name:'奎托斯', subtitle:'九界之巅', game:'《战神》', icon:'🪓', tag:'掌控全局的战神',
+   desc:'从希腊的毁灭者到北欧的引路人，你完成了最难的升级：从"能打"到"能教"。你的战斗不再是为了证明自己，而是为了让别人成长。就像奎托斯对阿特柔斯说的——"不要为你做不到什么而抱歉，要为你做得到什么而准备。"'
+  },
+  {min:98,max:100, name:'杰洛特', subtitle:'白狼', game:'《巫师3：狂猎》', icon:'🐺', tag:'看尽万象的白狼',
+   desc:'白鸦葡萄酒庄的夕阳下，你靠在躺椅上。你见过太多——从威伦的沼泽到史凯利杰的雪山，从人类的贪婪到怪物的悲情。关卡设计于你已不是工作，而是看世界的另一双眼睛。你知道，最好的关卡不是设计出来的，是从玩家的欲望和恐惧中生长出来的。'
+  }
+];
+
+const levels = [
+  {min:0,max:49,id:'L1',name:'初窥门径',icon:'🌱',
+   desc:'你对关卡设计有初步认知和浓厚兴趣，但尚未形成系统的方法论。这是最好的起点——很多资深策划也是从"说不清楚为什么好玩"开始的。建议多做拆解练习，把玩过的关卡系统性分析一遍。',
+   charGame:'《塞尔达传说：旷野之息》',
+   charName:'林克 — 初始之塔',
+   charDesc:'刚刚从复苏神庙中醒来，穿着一条短裤站在初始之塔顶端。你看到了广袤的海拉鲁大地——火山、沙漠、雪山、城堡——每一处都是精心设计的游戏空间。你充满好奇和热情，但手里只有一根树枝。你知道前方有无数精彩的"关卡"等待探索，只是还没想好从哪个方向迈出第一步。就像站在塔顶的林克，把整个地图收入眼底却还没标记第一个神庙——你的关卡设计之旅，才刚刚开始。'
+  },
+  {min:50,max:79,id:'L2',name:'略有小成',icon:'🔥',
+   desc:'你具备基本的关卡设计思维，能在常见场景下做出合理判断。方向已经清晰，差距在于方法论的完整性和实战经验的广度。建议找项目上手，在真实约束条件下练手是最好的进阶方式。',
+   charGame:'《空洞骑士》',
+   charName:'小骑士 — 王国边境',
+   charDesc:'你已经拿到了冲刺披风和螳螂爪，探索了苍绿之径、泪水之城和王国边境。面对大多数敌人你都能从容应对，形成了自己的战斗节奏。但你知道深巢的黑暗让你心慌，白色宫殿的电锯长廊令你头皮发麻——那些真正高难度的关卡设计，就像还没踏足的女王之花园和辐光战场，在等你拿出更成熟的判断力和方法论去攻克。小骑士丢过吉欧也捡回来过，你也一样：失手不可怕，敢继续往前走就是成长。'
+  },
+  {min:80,max:94,id:'L3',name:'融会贯通',icon:'💎',
+   desc:'你拥有扎实的关卡策划专业能力，对大多数设计问题都有自己的判断框架。可以独立负责关卡模块，你的判断已经相当可靠。下一步：尝试挑战自己不擅长的关卡类型，拓宽边界。',
+   charGame:'《只狼：影逝二度》',
+   charName:'狼 — 苇名城主城',
+   charDesc:'格挡、看破、雷反——这些不再是需要思考的动作，而是肌肉记忆。你能冷静地分析每个Boss的出招逻辑，就像拆解每个关卡的设计意图。你已经是能独立执行任务的忍者，不再需要教程和引导，大多数敌人在你面前不过是验证你已经掌握的应对框架。但面对苇名一心这个级别的对手时，你依然会想起那句话——"犹豫，就会败北"。真正的精进，始于承认自己还有不足，然后毫不犹豫地再次挥刀。'
+  },
+  {min:95,max:100,id:'L4',name:'炉火纯青',icon:'👑',
+   desc:'你对关卡设计理解深刻，方法论成熟，能从玩家心理、空间、节奏等多个维度综合思考。这样的水平在团队里已经是核心骨干级别。保持饥渴，把自己的经验提炼输出，带更多人成长。',
+   charGame:'《战神》',
+   charName:'奎托斯 — 九界之巅',
+   charDesc:'你经历了从希腊的毁灭到北欧的重生，从愤怒的战神变成了沉稳的父亲。关卡设计对你而言不再是"设计"——而是一种直觉，一种表达。你能从玩家心理、空间节奏、战斗叙事等多个维度同步思考，就像奎托斯能同时洞察战场态势和儿子的成长状态。现在的你，不只是做好自己的关卡，更能像奎托斯引导阿特柔斯那样，帮新人找到属于他们的道路。记住他的话——"不要为你做不到什么而抱歉，要为你做得到什么而准备。"'
+  }
+];
+
+// ===================== 状态管理 =====================
+let currentQ = 0;
+let answers = new Array(questions.length).fill(null);
+let radarInstance = null;
+
+function startQuiz() {
+  document.getElementById('introScreen').style.display = 'none';
+  document.getElementById('quizScreen').classList.add('active');
+  currentQ = 0;
+  answers = new Array(questions.length).fill(null);
+  renderQuestion();
+  // 百度统计：开始测评事件
+  if(window._hmt) _hmt.push(['_trackEvent', '测评', '开始', 'start_quiz']);
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const card = document.getElementById('questionCard');
+  const letters = 'ABCDEFGH';
+
+  const tc = q.type==='scene'?'scene':q.type==='ability'?'ability':'pref';
+  let html = '<span class="q-type-badge '+tc+'">'+q.typeName+'</span>';
+  html += '<div class="question-text">'+(currentQ+1)+'. '+q.question+'</div>';
+  html += '<div class="option-list">';
+
+  q.options.forEach((opt,i) => {
+    const sel = answers[currentQ]===i ? ' selected' : '';
+    html += '<div class="option-item'+sel+'" onclick="selectOption('+i+')">';
+    html += '<div class="option-letter">'+letters[i]+'</div>';
+    html += '<div class="option-text">'+opt.text+'</div>';
+    html += '</div>';
+  });
+  html += '</div>';
+  html += '<div class="key-hint">按数字键 1-4 快速选择 / Enter 下一题</div>';
+  card.innerHTML = html;
+
+  const pct = Math.round((currentQ+1)/questions.length*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressText').textContent = '第 '+(currentQ+1)+' / '+questions.length+' 题';
+  document.getElementById('progressPercent').textContent = pct+'%';
+
+  document.getElementById('btnPrev').style.visibility = currentQ===0 ? 'hidden' : 'visible';
+  const bn = document.getElementById('btnNext');
+  bn.disabled = answers[currentQ]===null;
+  bn.textContent = currentQ===questions.length-1 ? '查看结果 →' : '下一题 →';
+}
+
+function selectOption(idx) {
+  answers[currentQ] = idx;
+  renderQuestion();
+}
+
+function prevQuestion() {
+  if(currentQ>0){ currentQ--; renderQuestion(); }
+}
+
+function nextQuestion() {
+  if(answers[currentQ]===null) return;
+  if(currentQ < questions.length-1){ currentQ++; renderQuestion(); }
+  else { showResults(); }
+}
+
+// ===================== 计算结果 =====================
+function calculateResults() {
+  const raw = {}; dims.forEach(d => raw[d]=0);
+  questions.forEach((q,qi) => {
+    const ans = answers[qi];
+    if(ans!==null && q.options[ans].scores){
+      Object.entries(q.options[ans].scores).forEach(([dim,pts]) => {
+        if(raw[dim]!==undefined) raw[dim]+=pts;
+      });
+    }
+  });
+
+  const pct = {};
+  dims.forEach(d => {
+    pct[d] = Math.round(Math.min(raw[d] / DIM_MAX[d] * 100, 100));
+  });
+
+  const rawTotal = Math.round(Object.values(pct).reduce((a,b)=>a+b,0) / dims.length);
+  const totalScore = Math.min(Math.round(rawTotal / MAX_ACHIEVABLE * 100), 100);
+
+  const ranked = [...dims].sort((a,b) => pct[b]-pct[a]);
+
+  return {raw, pct, rawTotal, totalScore, ranked};
+}
+
+// ===================== 显示结果 =====================
+function showResults() {
+  document.getElementById('quizScreen').classList.remove('active');
+  document.getElementById('resultScreen').classList.add('active');
+
+  const {raw, pct, totalScore, ranked, rawTotal} = calculateResults();
+
+  const persona = personas.find(p => totalScore>=p.min && totalScore<=p.max) || personas[0];
+  const level = levels.find(l => totalScore>=l.min && totalScore<=l.max);
+
+  // 百度统计：完成测评事件 + 自定义维度（分数/段位/人设）
+  if(window._hmt){
+    _hmt.push(['_trackEvent', '测评', '完成', 'score_' + totalScore]);
+    _hmt.push(['_setCustomVar', 1, 'score', totalScore, 3]);
+    _hmt.push(['_setCustomVar', 2, 'level', level.name, 3]);
+    _hmt.push(['_setCustomVar', 3, 'persona', persona.name, 3]);
+  }
+
+  const hero = document.getElementById('resultHero');
+  hero.innerHTML =
+    '<div class="score-label">综合得分</div>'+
+    '<div class="score-num">'+totalScore+'<span class="score-max">/100</span></div>'+
+    '<div class="level-badge '+level.id+'">'+level.icon+' '+level.name+'</div>'+
+    '<div class="level-desc">'+level.desc+'</div>'+
+    '<div class="char-card">'+
+      '<div class="char-label">🎮 你的关卡策划人设</div>'+
+      '<span class="char-icon-big">'+persona.icon+'</span>'+
+      '<div class="char-name">'+persona.name+' · '+persona.subtitle+'</div>'+
+      '<div class="char-game">'+persona.game+'</div>'+
+      '<div class="char-tag">「'+persona.tag+'」</div>'+
+      '<div class="char-desc">'+persona.desc+'</div>'+
+    '</div>';
+
+  renderRadar(pct);
+
+  const top3 = ranked.slice(0,3);
+  const bottom3 = [...ranked].reverse().slice(0,3);
+
+  const sc = document.getElementById('strengthCard');
+  sc.innerHTML = '<h3>💪 你的强项</h3><div class="strength-grid">'+
+    top3.map((d,i) =>
+      '<div class="strength-card">'+
+        '<div class="dim-name">'+dimIcons[d]+' '+d+' · 第'+(i+1)+'</div>'+
+        '<div class="dim-bar"><div class="dim-bar-fill" style="width:'+pct[d]+'%;background:'+dimColors[d]+'"></div></div>'+
+        '<div class="dim-pct">匹配度 '+pct[d]+'%</div>'+
+        '<div class="dim-tip">'+dimDesc[d]+'</div>'+
+      '</div>'
+    ).join('') + '</div>';
+
+  const wc = document.getElementById('weakCard');
+  wc.innerHTML = '<h3>🔧 待提升项</h3><div class="weak-grid">'+
+    bottom3.map(d =>
+      '<div class="weak-card">'+
+        '<div class="dim-name">'+dimIcons[d]+' '+d+'</div>'+
+        '<div class="dim-bar"><div class="dim-bar-fill" style="width:'+pct[d]+'%;background:'+dimColors[d]+'"></div></div>'+
+        '<div class="dim-pct">匹配度 '+pct[d]+'%</div>'+
+        '<div class="dim-tip">'+getWeakAdvice(d)+'</div>'+
+      '</div>'
+    ).join('') + '</div>';
+
+  renderRanking(ranked, pct);
+  renderAdvice(bottom3, totalScore, rawTotal);
+
+  // 调试面板
+  const dc = document.getElementById('debugCard');
+  const dct = document.getElementById('debugContent');
+  let dbg = '<table style="width:100%;border-collapse:collapse">';
+  dbg += '<tr style="color:var(--text3)"><td>维度</td><td>原始分</td><td>理论满分</td><td>百分比</td></tr>';
+  dims.forEach(d => {
+    dbg += '<tr><td>'+dimIcons[d]+' '+d+'</td><td>'+raw[d]+'</td><td>/'+DIM_MAX[d]+'</td><td>= '+pct[d]+'%</td></tr>';
+  });
+  dbg += '<tr style="color:var(--warn)"><td>原始均分</td><td colspan="2">平均</td><td>= '+rawTotal+'</td></tr>';
+  dbg += '<tr style="color:var(--accent);font-weight:700"><td>映射分</td><td colspan="2">('+rawTotal+' ÷ '+MAX_ACHIEVABLE+' × 100)</td><td>= '+totalScore+'</td></tr>';
+  dbg += '</table>';
+  dbg += '<div style="margin-top:10px;color:var(--text3);font-size:10px">段位：初窥门径0-49 略有小成50-79 融会贯通80-94 炉火纯青95-100</div>';
+  dct.innerHTML = dbg;
+  if(window.location.search.includes('debug')){ dc.style.display = 'block'; }
+}
+
+function getWeakAdvice(dim) {
+  const adv = {
+    '空间构建':'多拆解优秀关卡的地图布局，用俯视图还原路网和POI分布。建议每周拆1-2个关卡的空间结构。',
+    '节奏把控':'练习画关卡"心流曲线图"——标出每个beat的强度值和玩家的预期情绪。打完游戏后复盘：哪里觉得累？哪里意犹未尽？',
+    '引导设计':'刻意关注游戏中的"隐性引导"——不是箭头和UI，而是光、颜色、动线、敌人朝向等环境线索。推荐拆解《半条命2》《Inside》。',
+    '战斗关卡':'多分析Boss战的阶段设计和技能组合。练习"机制→教学→验证"的闭环设计，从简单的敌人配置表开始积累。',
+    '叙事空间':'练习"不用文字讲故事"——只看场景截图，能不能读出发生了什么？推荐研究《生化奇兵》《艾尔登法环》的环境叙事手法。',
+    '玩法机制':'系统性地拆解游戏中的机制引入方式：用了几个步骤？安全环境怎么设计的？验证关卡怎么做的？建立你自己的机制设计checklist。',
+    '玩家心理':'多看游戏可用性测试的视频，观察真实玩家行为和心理。练习写"玩家行为预测"——设计一个场景，预判3种玩家反应。'
+  };
+  return adv[dim] || '';
+}
+
+function renderRadar(pct) {
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  if(radarInstance) radarInstance.destroy();
+
+  const data = dims.map(d => pct[d]);
+  const colors = dims.map(d => dimColors[d]);
+
+  radarInstance = new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels: dims.map(d => dimIcons[d]+' '+d),
+      datasets:[{
+        label:'能力得分',
+        data,
+        backgroundColor: 'rgba(0,212,170,0.08)',
+        borderColor: '#00d4aa',
+        borderWidth: 2,
+        pointBackgroundColor: colors,
+        pointBorderColor: '#0f1119',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label:ctx => ctx.label.replace(/^[^\s]+\s/,'')+'：'+ctx.parsed.r+'分'
+          }
+        }
+      },
+      scales:{
+        r:{
+          beginAtZero:true,
+          max:100,
+          ticks:{stepSize:25,font:{size:10},color:'#5c6080',backdropColor:'transparent'},
+          pointLabels:{font:{size:11,weight:'600'},color:'#9094b0'},
+          grid:{color:'rgba(255,255,255,0.06)'},
+          angleLines:{color:'rgba(255,255,255,0.06)'}
+        }
+      }
+    }
+  });
+}
+
+function renderRanking(ranked, pct) {
+  document.getElementById('rankingList').innerHTML = ranked.map((d,i) => {
+    const cls = i===0?'r1':i===1?'r2':i===2?'r3':'re';
+    return '<div class="rank-item">'+
+      '<div class="rank-num '+cls+'">'+(i+1)+'</div>'+
+      '<div class="rank-name">'+dimIcons[d]+' '+d+'</div>'+
+      '<div class="rank-bar-wrap"><div class="rank-bar" style="width:'+pct[d]+'%;background:'+dimColors[d]+'"></div></div>'+
+      '<div class="rank-pct">'+pct[d]+'分</div>'+
+    '</div>';
+  }).join('');
+}
+
+function renderAdvice(bottom3, totalScore, rawTotal) {
+  const weak = bottom3[0];
+  let advice = '<h3>📝 提升建议</h3><ul class="advice-list">';
+
+  if(totalScore < 50){
+    advice += '<li><span class="bullet">▸</span> 建议从"拆解练习"开始：每周挑1个关卡，画出它的布局、节奏曲线，标注引导手段。坚持1个月会有质变。</li>';
+    advice += '<li><span class="bullet">▸</span> 找一些关卡设计的基础书籍和GDC演讲来看，建立系统的认知框架。</li>';
+  } else if(totalScore < 80){
+    advice += '<li><span class="bullet">▸</span> 你已经有了良好的直觉，接下来需要"把直觉变成方法论"——养成写设计文档和复盘笔记的习惯。</li>';
+    advice += '<li><span class="bullet">▸</span> 最短板"' + weak + '"可以作为近期的重点突破方向。</li>';
+  } else if(totalScore < 95){
+    advice += '<li><span class="bullet">▸</span> 能力已经很扎实，建议跳出舒适区——去挑战你不太擅长的关卡类型（线性叙事 / 开放世界 / PVP地图等）。</li>';
+    advice += '<li><span class="bullet">▸</span> 开始尝试输出方法论：把你的隐性经验写成可传授的框架。</li>';
+  } else {
+    advice += '<li><span class="bullet">▸</span> 你已经是高手了。下一步：从"做好一个关卡"到"做对一系列关卡"——提升系统和宏观视角。</li>';
+    advice += '<li><span class="bullet">▸</span> 建议尝试带新人、做分享，教学相长是巩固自身方法论的最好方式。</li>';
+  }
+
+  advice += '<li><span class="bullet">▸</span> ' + getWeakAdvice(weak) + '</li>';
+  advice += '</ul>';
+  document.getElementById('adviceCard').innerHTML = advice;
+}
+
+// ===================== 复制 =====================
+function copyToClipboard(text) {
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text);
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '-9999px';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try {
+    document.execCommand('copy');
+    return Promise.resolve();
+  } catch(e) {
+    return Promise.reject(e);
+  } finally {
+    document.body.removeChild(ta);
+  }
+}
+
+function showToast(msg) {
+  let toast = document.getElementById('copyToast');
+  if(!toast){
+    toast = document.createElement('div');
+    toast.id = 'copyToast';
+    toast.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#00d4aa;color:#0f1119;padding:10px 24px;border-radius:20px;font-size:14px;font-weight:600;z-index:9999;pointer-events:none;opacity:0;transition:opacity 0.3s';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ toast.style.opacity = '0'; }, 1800);
+}
+
+function shareResult() {
+  var results = calculateResults();
+  var pct = results.pct;
+  var totalScore = results.totalScore;
+  var ranked = results.ranked;
+  var level = levels.find(function(l){ return totalScore>=l.min && totalScore<=l.max; });
+  var top = ranked[0];
+  var persona = personas.find(function(p){ return totalScore>=p.min && totalScore<=p.max; }) || personas[0];
+  var text = '🔱 关卡策划专项测评\n🎮 我的关卡策划人设：'+persona.icon+' '+persona.name+'·'+persona.subtitle+'\n「'+persona.tag+'」— '+persona.game+'\n\n📊 '+totalScore+'/100分 · '+level.icon+' '+level.name+'\n💪 最强维度：'+dimIcons[top]+' '+top+'\n\n测测你的关卡设计灵魂是哪个游戏角色 👇\nhttp://192.168.10.122:8080/';
+  copyToClipboard(text).then(function(){
+    showToast('✅ 已复制！直接粘贴发给好友即可');
+  }).catch(function(){
+    prompt('手动复制这段文字：', text);
+  });
+}
+
+// ===================== 重置 =====================
+function resetQuiz() {
+  document.getElementById('resultScreen').classList.remove('active');
+  if(radarInstance){ radarInstance.destroy(); radarInstance = null; }
+  currentQ = 0;
+  answers = new Array(questions.length).fill(null);
+  document.getElementById('introScreen').style.display = 'block';
+}
+
+// ===================== 快捷键 =====================
+var HIGH_SCORE_ANSWERS = [0,2,2,0,1,0,2,0,2,2,0,1,0,0,1,0,2,0,0,3];
+
+document.addEventListener('keydown', function(e){
+  // Ctrl+Shift+H 填入满分答案
+  if(e.ctrlKey && e.shiftKey && e.key === 'H'){
+    e.preventDefault();
+    answers = [].concat(HIGH_SCORE_ANSWERS);
+    if(document.getElementById('quizScreen').classList.contains('active')){
+      renderQuestion();
+    } else {
+      startQuiz();
+      setTimeout(function(){
+        answers = [].concat(HIGH_SCORE_ANSWERS);
+        renderQuestion();
+      }, 50);
+    }
+    return;
+  }
+  // Ctrl+Shift+D 调试面板
+  if(e.ctrlKey && e.shiftKey && e.key === 'D'){
+    e.preventDefault();
+    var dc = document.getElementById('debugCard');
+    if(dc) dc.style.display = dc.style.display==='none' ? 'block' : 'none';
+    return;
+  }
+  // 数字键 1-4 选择选项
+  if(e.key >= '1' && e.key <= '4' && document.getElementById('quizScreen').classList.contains('active')){
+    var idx = parseInt(e.key) - 1;
+    if(idx < questions[currentQ].options.length){
+      e.preventDefault();
+      selectOption(idx);
+    }
+    return;
+  }
+  // Enter 下一题
+  if(e.key === 'Enter' && document.getElementById('quizScreen').classList.contains('active') && answers[currentQ]!==null){
+    e.preventDefault();
+    nextQuestion();
+  }
+});
+</script>
+</body>
+</html>
